@@ -1,7 +1,7 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
-    "Auto update" : {
+    "Auto-check for updates" : {
 
     },
     "Camera permission is required to use Gleam." : {

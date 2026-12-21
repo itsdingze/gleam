@@ -41,7 +41,7 @@ struct MenuBarView: View {
                 Divider()
 
                 settingToggle("Launch at startup", isOn: $viewModel.launchAtStartup)
-                settingToggle("Auto update", isOn: $viewModel.autoUpdateEnabled)
+                settingToggle("Auto-check for updates", isOn: $viewModel.autoUpdateEnabled)
             }
 
             Divider()
