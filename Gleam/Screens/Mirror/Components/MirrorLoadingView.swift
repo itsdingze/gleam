@@ -22,8 +22,8 @@ nonisolated enum LoadingCollapse {
 
 nonisolated enum LoadingCharge {
     static let squeeze: Double = 0.12
-    static let fuse: Double = 3
-    static let blast: Double = 12
+    static let fuse: Double = 2.6
+    static let blast: Double = 7
 
     static func scale(progress: Double) -> Double {
         1 - squeeze * smoothstep(progress)
@@ -52,7 +52,7 @@ private enum LoadingChoreography {
     static let chargeDuration: Double = 0.24
     static let revealStart: Double = chargeStart + chargeDuration
     static let chargeGlowBoost: Double = 0.8
-    static let revealDuration: Double = 0.42
+    static let revealDuration: Double = 0.55
     static let mergedDiameter: CGFloat = 24
     static let minimumPlayDuration: Double = 1.15
     static let innerGlowRadius: CGFloat = 12
