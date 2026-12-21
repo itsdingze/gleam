@@ -40,6 +40,7 @@ enum MenuBarStatusImage {
     }
 
     private static func cutRing(around rect: NSRect) {
+        NSColor.black.setFill()
         NSGraphicsContext.current?.compositingOperation = .destinationOut
         NSBezierPath(ovalIn: rect.insetBy(dx: -ringWidth, dy: -ringWidth)).fill()
         NSGraphicsContext.current?.compositingOperation = .sourceOver
@@ -54,7 +55,9 @@ enum MenuBarStatusImage {
         NSImage(systemSymbolName: "arrow.down.circle.fill", accessibilityDescription: nil)?
             .withSymbolConfiguration(.preferringMonochrome())?
             .draw(in: rect, from: .zero, operation: .sourceOver, fraction: 1, respectFlipped: true, hints: nil)
-        NSColor.labelColor.set()
-        rect.fill(using: .sourceAtop)
+        NSColor.labelColor.setFill()
+        NSGraphicsContext.current?.compositingOperation = .sourceAtop
+        NSBezierPath(ovalIn: rect).fill()
+        NSGraphicsContext.current?.compositingOperation = .sourceOver
     }
 }
