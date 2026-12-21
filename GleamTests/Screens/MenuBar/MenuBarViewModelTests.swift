@@ -84,6 +84,48 @@ struct MenuBarViewModelTests {
         #expect(viewModel.actionIsResume == false)
     }
 
+    @Test func theUpdateButtonNamesTheVersionThatIsWaiting() {
+        let upToDate = makeViewModel(updates: MockUpdateService())
+        let outdated = makeViewModel(updates: MockUpdateService(availableVersion: "1.2.0"))
+
+        #expect(upToDate.isUpdateAvailable == false)
+        #expect(upToDate.updateButtonTitle == "Check for Updates…")
+        #expect(outdated.isUpdateAvailable == true)
+        #expect(outdated.updateButtonTitle == "Update to 1.2.0…")
+    }
+
+    @Test func theUpdateButtonAsksTheUpdateServiceToCheck() {
+        let updates = MockUpdateService()
+        let viewModel = makeViewModel(updates: updates)
+
+        viewModel.checkForUpdates()
+
+        #expect(updates.checkCount == 1)
+    }
+
+    @Test func updatesAreOfferedOnlyAfterOnboarding() {
+        let state = AppState(onboardingStep: .welcome, cameraPermission: .denied)
+        let viewModel = makeViewModel(state: state)
+        #expect(viewModel.canCheckForUpdates == false)
+
+        state.onboardingStep = nil
+        #expect(viewModel.canCheckForUpdates == true)
+    }
+
+    @Test func aWaitingUpdateIsProminentUnlessResumeIs() {
+        let state = AppState(onboardingStep: nil, cameraPermission: .authorized)
+        let outdated = makeViewModel(state: state, updates: MockUpdateService(availableVersion: "1.2.0"))
+        let upToDate = makeViewModel(state: state)
+        #expect(outdated.isUpdateProminent == true)
+        #expect(upToDate.isUpdateProminent == false)
+
+        state.isPaused = true
+        #expect(outdated.isUpdateProminent == false)
+
+        state.cameraPermission = .denied
+        #expect(outdated.isUpdateProminent == true)
+    }
+
     @Test func pausingStopsCapture() async {
         let camera = MockCameraCaptureService()
         let state = AppState(onboardingStep: nil, cameraPermission: .authorized)

@@ -3,6 +3,7 @@ import SwiftUI
 
 struct MenuBarView: View {
     @Environment(MenuBarViewModel.self) private var viewModel
+    @Environment(\.dismiss) private var dismiss
 
     var body: some View {
         @Bindable var viewModel = viewModel
@@ -38,6 +39,14 @@ struct MenuBarView: View {
 
             Divider()
 
+            if viewModel.canCheckForUpdates {
+                if viewModel.isUpdateProminent {
+                    updateButton.buttonStyle(.borderedProminent)
+                } else {
+                    updateButton.buttonStyle(.bordered)
+                }
+            }
+
             HStack {
                 Text(viewModel.versionLabel)
                     .foregroundStyle(.secondary)
@@ -65,6 +74,17 @@ struct MenuBarView: View {
         .controlSize(.small)
     }
 
+    private var updateButton: some View {
+        Button {
+            dismiss()
+            viewModel.checkForUpdates()
+        } label: {
+            Text(viewModel.updateButtonTitle)
+                .frame(maxWidth: .infinity)
+        }
+        .controlSize(.large)
+    }
+
     private var pauseToggleButton: some View {
         Button {
             viewModel.togglePause()
@@ -90,6 +110,11 @@ struct MenuBarView: View {
 #Preview("Paused") {
     MenuBarView()
         .withDependencyContainer(.preview(isPaused: true))
+}
+
+#Preview("Update available") {
+    MenuBarView()
+        .withDependencyContainer(.preview(availableVersion: "1.2.0"))
 }
 
 #Preview("Camera denied") {

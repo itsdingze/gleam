@@ -3,7 +3,8 @@ extension DependencyContainer {
     static func preview(
         onboardingStep: OnboardingStep? = nil,
         cameraPermission: CameraPermission = .authorized,
-        isPaused: Bool = false
+        isPaused: Bool = false,
+        availableVersion: String? = nil
     ) -> DependencyContainer {
         let appState = AppState(onboardingStep: onboardingStep, cameraPermission: cameraPermission)
         appState.isPaused = isPaused
@@ -13,7 +14,7 @@ extension DependencyContainer {
             onboardingStore: PreviewOnboardingStore(),
             cameraService: PreviewCameraCaptureService(),
             clock: LiveClockService(),
-            updateService: PreviewUpdateService(),
+            updateService: PreviewUpdateService(availableVersion: availableVersion),
             loginItemService: PreviewLoginItemService()
         )
     }

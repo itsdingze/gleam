@@ -37,11 +37,17 @@ final class PreviewOnboardingStore: OnboardingStore {
 }
 
 final class PreviewUpdateService: UpdateService {
+    let availableVersion: String?
     private var isEnabled = true
+
+    init(availableVersion: String?) {
+        self.availableVersion = availableVersion
+    }
 
     func isAutomaticCheckEnabled() -> Bool { isEnabled }
     func setAutomaticCheckEnabled(_ enabled: Bool) { isEnabled = enabled }
     func start() {}
+    func checkForUpdates() {}
 }
 
 final class PreviewLoginItemService: LoginItemService {

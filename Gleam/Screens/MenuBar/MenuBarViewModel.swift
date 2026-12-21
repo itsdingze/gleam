@@ -88,6 +88,29 @@ final class MenuBarViewModel {
         return "v\(version)"
     }
 
+    var canCheckForUpdates: Bool {
+        appState.onboardingStep == nil
+    }
+
+    var isUpdateAvailable: Bool {
+        updates.availableVersion != nil
+    }
+
+    var isUpdateProminent: Bool {
+        isUpdateAvailable && phase != .paused
+    }
+
+    var updateButtonTitle: String {
+        guard let version = updates.availableVersion else {
+            return String(localized: "Check for Updates…")
+        }
+        return String(localized: "Update to \(version)…")
+    }
+
+    func checkForUpdates() {
+        updates.checkForUpdates()
+    }
+
     func togglePause() {
         guard canTogglePause else { return }
         appState.isPaused.toggle()

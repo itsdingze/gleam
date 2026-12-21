@@ -3,25 +3,33 @@ import AppKit
 enum MenuBarStatusImage {
     private static let iconSide: CGFloat = 15
     private static let dotDiameter: CGFloat = 6
+    private static let updateBadgeDiameter: CGFloat = 9
     private static let ringWidth: CGFloat = 1.25
     private static let dotOverhang: CGFloat = 1.5
 
-    static func make(isOn: Bool) -> NSImage {
+    static func make(isOn: Bool, hasUpdate: Bool) -> NSImage {
         let glyph = NSImage(resource: isOn ? .menuBarCameraOn : .menuBarCameraOff)
         let canvas = NSSize(width: iconSide + dotOverhang, height: iconSide + dotOverhang)
         let image = NSImage(size: canvas, flipped: true) { _ in
             drawGlyph(glyph)
-            cutRing()
-            drawDot(color: isOn ? .systemGreen : .systemRed)
+            if hasUpdate {
+                let badgeRect = cornerRect(diameter: updateBadgeDiameter)
+                cutRing(around: badgeRect)
+                drawUpdateBadge(in: badgeRect)
+            } else {
+                let dotRect = cornerRect(diameter: dotDiameter)
+                cutRing(around: dotRect)
+                drawDot(color: isOn ? .systemGreen : .systemRed, in: dotRect)
+            }
             return true
         }
         image.isTemplate = false
         return image
     }
 
-    private static var dotRect: NSRect {
-        let origin = iconSide + dotOverhang - dotDiameter
-        return NSRect(x: origin, y: origin, width: dotDiameter, height: dotDiameter)
+    private static func cornerRect(diameter: CGFloat) -> NSRect {
+        let origin = iconSide + dotOverhang - diameter
+        return NSRect(x: origin, y: origin, width: diameter, height: diameter)
     }
 
     private static func drawGlyph(_ glyph: NSImage) {
@@ -31,14 +39,22 @@ enum MenuBarStatusImage {
         glyphRect.fill(using: .sourceAtop)
     }
 
-    private static func cutRing() {
+    private static func cutRing(around rect: NSRect) {
         NSGraphicsContext.current?.compositingOperation = .destinationOut
-        NSBezierPath(ovalIn: dotRect.insetBy(dx: -ringWidth, dy: -ringWidth)).fill()
+        NSBezierPath(ovalIn: rect.insetBy(dx: -ringWidth, dy: -ringWidth)).fill()
         NSGraphicsContext.current?.compositingOperation = .sourceOver
     }
 
-    private static func drawDot(color: NSColor) {
+    private static func drawDot(color: NSColor, in rect: NSRect) {
         color.setFill()
-        NSBezierPath(ovalIn: dotRect).fill()
+        NSBezierPath(ovalIn: rect).fill()
+    }
+
+    private static func drawUpdateBadge(in rect: NSRect) {
+        NSImage(systemSymbolName: "arrow.down.circle.fill", accessibilityDescription: nil)?
+            .withSymbolConfiguration(.preferringMonochrome())?
+            .draw(in: rect, from: .zero, operation: .sourceOver, fraction: 1, respectFlipped: true, hints: nil)
+        NSColor.labelColor.set()
+        rect.fill(using: .sourceAtop)
     }
 }

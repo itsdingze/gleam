@@ -1,11 +1,15 @@
+import Observation
 import Sparkle
 
 @MainActor
-final class SparkleUpdateService: UpdateService {
-    private let controller = SPUStandardUpdaterController(
+@Observable
+final class SparkleUpdateService: NSObject, UpdateService {
+    private(set) var availableVersion: String?
+
+    @ObservationIgnored private lazy var controller = SPUStandardUpdaterController(
         startingUpdater: false,
-        updaterDelegate: nil,
-        userDriverDelegate: nil
+        updaterDelegate: self,
+        userDriverDelegate: self
     )
 
     func isAutomaticCheckEnabled() -> Bool {
@@ -18,5 +22,49 @@ final class SparkleUpdateService: UpdateService {
 
     func start() {
         controller.startUpdater()
+    }
+
+    func checkForUpdates() {
+        controller.checkForUpdates(nil)
+    }
+}
+
+extension SparkleUpdateService: SPUUpdaterDelegate {
+    func updater(_ updater: SPUUpdater, didFindValidUpdate item: SUAppcastItem) {
+        availableVersion = item.displayVersionString
+    }
+
+    func updaterDidNotFindUpdate(_ updater: SPUUpdater) {
+        availableVersion = nil
+    }
+
+    func updater(
+        _ updater: SPUUpdater,
+        userDidMake choice: SPUUserUpdateChoice,
+        forUpdate updateItem: SUAppcastItem,
+        state: SPUUserUpdateState
+    ) {
+        if choice == .skip {
+            availableVersion = nil
+        }
+    }
+}
+
+extension SparkleUpdateService: SPUStandardUserDriverDelegate {
+    var supportsGentleScheduledUpdateReminders: Bool { true }
+
+    func standardUserDriverShouldHandleShowingScheduledUpdate(
+        _ update: SUAppcastItem,
+        andInImmediateFocus immediateFocus: Bool
+    ) -> Bool {
+        immediateFocus
+    }
+
+    func standardUserDriverWillHandleShowingUpdate(
+        _ handleShowingUpdate: Bool,
+        forUpdate update: SUAppcastItem,
+        state: SPUUserUpdateState
+    ) {
+        availableVersion = update.displayVersionString
     }
 }
