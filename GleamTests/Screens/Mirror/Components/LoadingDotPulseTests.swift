@@ -19,35 +19,44 @@ struct LoadingDotPulseTests {
         #expect(Set(scales.map { ($0 * 10_000).rounded() }).count > 1)
     }
 
-    @Test func theRingSnapsInwardThenLandsSoftly() throws {
+    @Test func theRingGathersSpeedAsItFallsInwardThenLandsSoftly() throws {
         let steps = stride(from: 0.0, through: 1, by: 0.1).map(LoadingCollapse.progress)
         #expect(steps.first == 0)
         #expect(steps.last == 1)
-        #expect(zip(steps, steps.dropFirst()).allSatisfy { $0 < $1 })
-        #expect(steps[5] > 0.5)
 
         let gains = zip(steps, steps.dropFirst()).map { $1 - $0 }
-        let fastest = try #require(gains.max())
-        #expect(gains[0] < fastest / 2)
-        #expect(gains[9] < fastest / 10)
+        let fastest = try #require(gains.indices.max { gains[$0] < gains[$1] })
+        #expect(fastest >= gains.count / 2)
+        #expect(risesThenFalls(gains))
+        #expect(gains[9] < gains[fastest] / 2)
     }
 
-    @Test func theMergedDotRestsBeforeItSwells() {
+    @Test func theMergedDotOnlyTightensALittleWhileItHolds() {
         let scales = stride(from: 0.0, through: 1, by: 0.05).map(LoadingCharge.scale)
-        #expect(scales.filter { $0 == 1 }.count >= scales.count / 3)
-        #expect(zip(scales, scales.dropFirst()).allSatisfy { $0 <= $1 })
-        #expect(LoadingCharge.scale(progress: 1) > 1)
+        #expect(scales.first == 1)
+        #expect(zip(scales, scales.dropFirst()).allSatisfy { $0 > $1 })
+        #expect(LoadingCharge.scale(progress: 1) > 0.8)
         #expect(LoadingCharge.scale(progress: 1.5) == LoadingCharge.scale(progress: 1))
     }
 
-    @Test func thePictureExplodesOutOfTheDotThenSettles() {
+    @Test func thePictureBuildsFromStillnessExplodesAndSettles() {
         #expect(LoadingCharge.expansion(progress: -1) == 0)
         #expect(LoadingCharge.expansion(progress: 1) == 1)
 
-        let steps = stride(from: 0.0, through: 1, by: 0.1).map(LoadingCharge.expansion)
-        #expect(zip(steps, steps.dropFirst()).allSatisfy { $0 < $1 })
+        let steps = stride(from: 0.0, through: 1, by: 0.05).map(LoadingCharge.expansion)
         let gains = zip(steps, steps.dropFirst()).map { $1 - $0 }
-        #expect(gains.first == gains.max())
+        #expect(gains.allSatisfy { $0 > 0 })
+        #expect(risesThenFalls(gains))
+        #expect(gains[0] < 0.01)
+        #expect(steps[10] > 0.5)
+    }
+
+    private func risesThenFalls(_ gains: [Double]) -> Bool {
+        guard let peak = gains.indices.max(by: { gains[$0] < gains[$1] }) else { return false }
+        let rising = gains[...peak]
+        let falling = gains[peak...]
+        return zip(rising, rising.dropFirst()).allSatisfy { $0 < $1 }
+            && zip(falling, falling.dropFirst()).allSatisfy { $0 > $1 }
     }
 
     @Test func convergeSilencesThePulse() {

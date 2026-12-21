@@ -13,25 +13,31 @@ nonisolated enum LoadingDotPulse {
 }
 
 nonisolated enum LoadingCollapse {
+    static let pull: Double = 1.7
+
     static func progress(_ elapsed: Double) -> Double {
-        let clamped = min(1, max(0, elapsed))
-        return 1 - pow(1 - pow(clamped, 1.8), 3)
+        smoothstep(pow(max(0, elapsed), pull))
     }
 }
 
 nonisolated enum LoadingCharge {
-    static let swell: Double = 0.8
-    static let holdEnd: Double = 0.65
+    static let squeeze: Double = 0.12
+    static let fuse: Double = 3
+    static let blast: Double = 12
 
     static func scale(progress: Double) -> Double {
-        let release = min(1, max(0, (progress - holdEnd) / (1 - holdEnd)))
-        return 1 + swell * pow(release, 3)
+        1 - squeeze * smoothstep(progress)
     }
 
     static func expansion(progress: Double) -> Double {
         let clamped = min(1, max(0, progress))
-        return 1 - pow(1 - pow(clamped, 1.15), 4)
+        return 1 - pow(1 - pow(clamped, fuse), blast)
     }
+}
+
+nonisolated private func smoothstep(_ x: Double) -> Double {
+    let clamped = min(1, max(0, x))
+    return clamped * clamped * (3 - 2 * clamped)
 }
 
 private enum LoadingChoreography {
@@ -41,11 +47,12 @@ private enum LoadingChoreography {
     static let slowSpin: Double = 1.5
     static let fastSpin: Double = 4
     static let gooeyBlur: CGFloat = 4
-    static let convergeDuration: Double = 0.24
-    static let chargeDuration: Double = 0.32
-    static let revealStart: Double = convergeDuration + chargeDuration
+    static let convergeDuration: Double = 0.34
+    static let chargeStart: Double = 0.28
+    static let chargeDuration: Double = 0.24
+    static let revealStart: Double = chargeStart + chargeDuration
     static let chargeGlowBoost: Double = 0.8
-    static let revealDuration: Double = 0.45
+    static let revealDuration: Double = 0.42
     static let mergedDiameter: CGFloat = 24
     static let minimumPlayDuration: Double = 1.15
     static let innerGlowRadius: CGFloat = 12
@@ -98,7 +105,7 @@ struct MirrorLoadingView<Content: View>: View {
             let time = appearedAt.map { timeline.date.timeIntervalSince($0) } ?? 0
             let readyElapsed = readyAt.map { timeline.date.timeIntervalSince($0) } ?? 0
             let converge = LoadingCollapse.progress(readyElapsed / LoadingChoreography.convergeDuration)
-            let charge = min(1, max(0, (readyElapsed - LoadingChoreography.convergeDuration) / LoadingChoreography.chargeDuration))
+            let charge = min(1, max(0, (readyElapsed - LoadingChoreography.chargeStart) / LoadingChoreography.chargeDuration))
             let reveal = LoadingCharge.expansion(
                 progress: (readyElapsed - LoadingChoreography.revealStart) / LoadingChoreography.revealDuration
             )
@@ -109,7 +116,7 @@ struct MirrorLoadingView<Content: View>: View {
                     content()
                 } else {
                     if reveal > 0 {
-                        revealGlow(progress: reveal)
+                        glowingDot(diameter: revealDiameter(progress: reveal), strength: 1 - reveal)
                         content()
                             .blur(radius: LoadingChoreography.revealSettleBlur * (1 - reveal))
                             .overlay {
@@ -120,6 +127,7 @@ struct MirrorLoadingView<Content: View>: View {
                         revealRim(progress: reveal)
                     }
                     if reveal <= 0 {
+                        glowingDot(diameter: LoadingChoreography.mergedDiameter * LoadingCharge.scale(progress: charge), strength: charge)
                         dots(time: time, converge: converge, charge: charge)
                             .opacity(intro)
                             .blur(radius: LoadingChoreography.introBlur * (1 - intro))
@@ -180,12 +188,12 @@ struct MirrorLoadingView<Content: View>: View {
         .layerEffect(
             ShaderLibrary.chromaticAberration(
                 .float2(LoadingChoreography.dotsCanvasSide / 2, LoadingChoreography.dotsCanvasSide / 2),
-                .float(LoadingChoreography.aberrationStrength)
+                .float(LoadingChoreography.aberrationStrength * (1 - charge))
             ),
             maxSampleOffset: CGSize(width: LoadingChoreography.aberrationStrength, height: LoadingChoreography.aberrationStrength)
         )
         // Inside the Canvas filter chain the glow would be clamped away by the alpha threshold.
-        .modifier(LoadingGlow(charge: charge))
+        .modifier(LoadingGlow(visibility: 1 - charge))
         .blur(radius: 0.5)
     }
 
@@ -204,17 +212,17 @@ struct MirrorLoadingView<Content: View>: View {
         RevealCircle(diameter: revealDiameter(progress: progress))
     }
 
-    private func revealGlow(progress: Double) -> some View {
-        RevealCircle(diameter: revealDiameter(progress: progress))
+    private func glowingDot(diameter: CGFloat, strength: Double) -> some View {
+        RevealCircle(diameter: diameter)
             .fill(.white)
-            .modifier(LoadingGlow(charge: 1 - progress))
-            .opacity(1 - progress)
+            .modifier(LoadingGlow(boost: 1 + LoadingChoreography.chargeGlowBoost * strength * strength))
+            .opacity(strength)
     }
 
     private func revealRim(progress: Double) -> some View {
         RevealCircle(diameter: revealDiameter(progress: progress))
             .strokeBorder(LoadingChoreography.innerGlowColor, lineWidth: LoadingChoreography.rimWidth)
-            .opacity(1 - progress)
+            .opacity(sin(progress * .pi))
     }
 
     private func revealDiameter(progress: CGFloat) -> CGFloat {
@@ -222,26 +230,21 @@ struct MirrorLoadingView<Content: View>: View {
         let coveringDiameter: CGFloat = feedSide * 1.42
         return LoadingChoreography.mergedDiameter * LoadingCharge.scale(progress: 1) + coveringDiameter * progress
     }
-
-    private func smoothstep(_ x: Double) -> Double {
-        let clamped = min(1, max(0, x))
-        return clamped * clamped * (3 - 2 * clamped)
-    }
 }
 
 private struct LoadingGlow: ViewModifier {
-    var charge: Double
+    var boost: Double = 1
+    var visibility: Double = 1
 
     func body(content: Content) -> some View {
-        let strength = 1 + LoadingChoreography.chargeGlowBoost * charge * charge
         content
             .shadow(
-                color: LoadingChoreography.innerGlowColor.opacity(LoadingChoreography.innerGlowOpacity * strength),
-                radius: LoadingChoreography.innerGlowRadius * strength
+                color: LoadingChoreography.innerGlowColor.opacity(LoadingChoreography.innerGlowOpacity * boost * visibility),
+                radius: LoadingChoreography.innerGlowRadius * boost
             )
             .shadow(
-                color: LoadingChoreography.outerGlowColor.opacity(LoadingChoreography.outerGlowOpacity * strength),
-                radius: LoadingChoreography.outerGlowRadius * strength
+                color: LoadingChoreography.outerGlowColor.opacity(LoadingChoreography.outerGlowOpacity * boost * visibility),
+                radius: LoadingChoreography.outerGlowRadius * boost
             )
     }
 }
