@@ -98,8 +98,10 @@ struct MenuBarView: View {
         } label: {
             Text(viewModel.actionTitle)
                 .frame(maxWidth: .infinity)
+                .padding(.vertical, 4)
         }
         .controlSize(.extraLarge)
+        .buttonBorderShape(.roundedRectangle)
         .accessibilityActions {
             if viewModel.canShowMirror {
                 Button(viewModel.mirrorActionTitle, action: viewModel.toggleMirror)
