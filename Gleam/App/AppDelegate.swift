@@ -5,6 +5,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     let container = DependencyContainer()
 
     private var panelController: NotchPanelController?
+    private var updateLauncher: UpdateLauncher?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         guard isRunningAsTestHost == false else { return }
@@ -16,7 +17,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         )
         self.panelController = panelController
         panelController.start()
-        container.updateService.start()
+
+        let updateLauncher = UpdateLauncher(appState: container.appState, updates: container.updateService)
+        self.updateLauncher = updateLauncher
+        updateLauncher.startAfterOnboarding()
     }
 
     func applicationWillTerminate(_ notification: Notification) {
