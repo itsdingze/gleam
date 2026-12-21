@@ -19,20 +19,25 @@ struct LoadingDotPulseTests {
         #expect(Set(scales.map { ($0 * 10_000).rounded() }).count > 1)
     }
 
-    @Test func theMergedDotTightensBeforeItSwells() throws {
-        let scales = stride(from: 0.0, through: 1, by: 0.05).map(LoadingCharge.scale)
-        let tightest = try #require(scales.min())
-        #expect(scales.first == 1)
-        #expect(tightest > 0 && tightest < 1)
-        #expect(LoadingCharge.scale(progress: 1) > 1)
-        #expect(LoadingCharge.scale(progress: 1.5) == LoadingCharge.scale(progress: 1))
+    @Test func theRingSnapsInwardThenLandsSoftly() throws {
+        let steps = stride(from: 0.0, through: 1, by: 0.1).map(LoadingCollapse.progress)
+        #expect(steps.first == 0)
+        #expect(steps.last == 1)
+        #expect(zip(steps, steps.dropFirst()).allSatisfy { $0 < $1 })
+        #expect(steps[5] > 0.5)
+
+        let gains = zip(steps, steps.dropFirst()).map { $1 - $0 }
+        let fastest = try #require(gains.max())
+        #expect(gains[0] < fastest / 2)
+        #expect(gains[9] < fastest / 10)
     }
 
-    @Test func theMergedDotRestsAtItsSmallestBeforeItSwells() throws {
+    @Test func theMergedDotRestsBeforeItSwells() {
         let scales = stride(from: 0.0, through: 1, by: 0.05).map(LoadingCharge.scale)
-        let tightest = try #require(scales.min())
-        let resting = scales.filter { abs($0 - tightest) < 0.001 }
-        #expect(resting.count >= scales.count / 3)
+        #expect(scales.filter { $0 == 1 }.count >= scales.count / 3)
+        #expect(zip(scales, scales.dropFirst()).allSatisfy { $0 <= $1 })
+        #expect(LoadingCharge.scale(progress: 1) > 1)
+        #expect(LoadingCharge.scale(progress: 1.5) == LoadingCharge.scale(progress: 1))
     }
 
     @Test func thePictureExplodesOutOfTheDotThenSettles() {
