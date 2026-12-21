@@ -12,10 +12,12 @@ struct MenuBarView: View {
                 Text("Finish the setup to turn Gleam on.")
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
             } else if case .unavailable = viewModel.phase {
                 Text("Camera permission is required to use Gleam.")
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
                 Button("Open System Settings", systemImage: "gear", action: viewModel.openSystemSettings)
                     .buttonStyle(.bordered)
                     .controlSize(.extraLarge)
