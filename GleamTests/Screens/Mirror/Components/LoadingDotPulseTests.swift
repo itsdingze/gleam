@@ -19,6 +19,18 @@ struct LoadingDotPulseTests {
         #expect(Set(scales.map { ($0 * 10_000).rounded() }).count > 1)
     }
 
+    @Test func theRingBurstsFromOnePointAndGathersBackIntoOne() {
+        #expect(abs(LoadingRingSpread.scale(intro: 0, gather: 0)) < 0.000_1)
+        #expect(abs(LoadingRingSpread.scale(intro: 1, gather: 0) - 1) < 0.000_1)
+        #expect(abs(LoadingRingSpread.scale(intro: 1, gather: 1)) < 0.000_1)
+
+        for intro in stride(from: 0.0, through: 1, by: 0.05) {
+            for gather in stride(from: 0.0, through: 1, by: 0.05) {
+                #expect(LoadingRingSpread.scale(intro: intro, gather: gather) >= 0)
+            }
+        }
+    }
+
     @Test func convergeSilencesThePulse() {
         for time in stride(from: 0.0, through: 2.0, by: 0.25) {
             #expect(LoadingDotPulse.scale(index: 2, of: 6, time: time, converge: 1) == 1)
