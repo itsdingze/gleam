@@ -31,6 +31,24 @@ struct LoadingDotPulseTests {
         }
     }
 
+    @Test func theMergedDotTightensBeforeItSwells() throws {
+        let scales = stride(from: 0.0, through: 1, by: 0.05).map(LoadingCharge.scale)
+        let tightest = try #require(scales.min())
+        #expect(scales.first == 1)
+        #expect(tightest > 0 && tightest < 1)
+        #expect(LoadingCharge.scale(progress: 1) > 1)
+        #expect(LoadingCharge.scale(progress: 1.5) == LoadingCharge.scale(progress: 1))
+    }
+
+    @Test func thePictureLeavesTheDotSlowlyThenFillsTheMirror() {
+        #expect(LoadingCharge.expansion(progress: -1) == 0)
+        #expect(LoadingCharge.expansion(progress: 1) == 1)
+
+        let steps = stride(from: 0.0, through: 1, by: 0.1).map(LoadingCharge.expansion)
+        #expect(zip(steps, steps.dropFirst()).allSatisfy { $0 < $1 })
+        #expect(steps[1] - steps[0] < steps[2] - steps[1])
+    }
+
     @Test func convergeSilencesThePulse() {
         for time in stride(from: 0.0, through: 2.0, by: 0.25) {
             #expect(LoadingDotPulse.scale(index: 2, of: 6, time: time, converge: 1) == 1)
