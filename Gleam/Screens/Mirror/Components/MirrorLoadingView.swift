@@ -2,7 +2,7 @@ import SwiftUI
 
 nonisolated enum LoadingDotPulse {
     static let amplitude: Double = 0.24
-    static let speed: Double = 7
+    static let speed: Double = 3.5
     static let waves: Double = 1
 
     static func scale(index: Int, of count: Int, time: Double, converge: Double) -> Double {
@@ -34,21 +34,21 @@ private enum LoadingChoreography {
     static let ringRadius: CGFloat = 24
     static let dotDiameter: CGFloat = 16
     static let orbiterDiameter: CGFloat = 12
-    static let slowSpin: Double = 2.4
-    static let fastSpin: Double = 6
-    static let gatherSpin: Double = 2.4
+    static let slowSpin: Double = 1.5
+    static let fastSpin: Double = 4
+    static let gatherSpin: Double = 1.6
     static let gooeyBlur: CGFloat = 4
-    static let convergeDuration: Double = 0.36
-    static let revealDuration: Double = 0.45
+    static let convergeDuration: Double = 0.45
+    static let revealDuration: Double = 0.6
     static let mergedDiameter: CGFloat = 32
-    static let minimumPlayDuration: Double = 1
+    static let minimumPlayDuration: Double = 1.15
     static let innerGlowRadius: CGFloat = 12
     static let innerGlowOpacity: Double = 0.5
     static let innerGlowColor: Color = Color.white.mix(with: .blue, by: 0.4)
     static let outerGlowRadius: CGFloat = 28
     static let outerGlowOpacity: Double = 0.35
     static let outerGlowColor: Color = Color.white.mix(with: .red, by: 0.4)
-    static let introDuration: Double = 0.42
+    static let introDuration: Double = 0.55
     static let introFadeShare: Double = 0.35
     static let introBlur: CGFloat = 6
     static let aberrationStrength: CGFloat = 0.4
