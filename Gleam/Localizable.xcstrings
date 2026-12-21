@@ -19,7 +19,7 @@
     "Give it another nudge. Still asleep? Quit other apps that use the camera." : {
 
     },
-    "Give it the green light in System Settings." : {
+    "Gleam can't use the camera. Switch it on in System Settings." : {
 
     },
     "Gleam needs your camera to be your mirror — it's only on while you peek." : {
@@ -50,9 +50,6 @@
 
     },
     "One last thing" : {
-
-    },
-    "Oops, camera says no" : {
 
     },
     "Open System Settings" : {
@@ -89,6 +86,9 @@
 
     },
     "Update to %@…" : {
+
+    },
+    "Your mirror's in the dark" : {
 
     }
   },

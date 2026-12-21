@@ -90,14 +90,14 @@ struct OnboardingView: View {
 
     private var permissionTitle: LocalizedStringKey {
         if viewModel.cameraPermission == .denied {
-            return "Oops, camera says no"
+            return "Your mirror's in the dark"
         }
         return "One last thing"
     }
 
     private var permissionMessage: LocalizedStringKey {
         if viewModel.cameraPermission == .denied {
-            return "Give it the green light in System Settings."
+            return "Gleam can't use the camera. Switch it on in System Settings."
         }
         return "Gleam needs your camera to be your mirror — it's only on while you peek."
     }
