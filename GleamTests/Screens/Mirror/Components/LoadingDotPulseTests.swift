@@ -28,6 +28,13 @@ struct LoadingDotPulseTests {
         #expect(LoadingCharge.scale(progress: 1.5) == LoadingCharge.scale(progress: 1))
     }
 
+    @Test func theMergedDotRestsAtItsSmallestBeforeItSwells() throws {
+        let scales = stride(from: 0.0, through: 1, by: 0.05).map(LoadingCharge.scale)
+        let tightest = try #require(scales.min())
+        let resting = scales.filter { abs($0 - tightest) < 0.001 }
+        #expect(resting.count >= scales.count / 3)
+    }
+
     @Test func thePictureExplodesOutOfTheDotThenSettles() {
         #expect(LoadingCharge.expansion(progress: -1) == 0)
         #expect(LoadingCharge.expansion(progress: 1) == 1)

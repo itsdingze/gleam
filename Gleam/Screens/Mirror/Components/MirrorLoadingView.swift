@@ -15,10 +15,13 @@ nonisolated enum LoadingDotPulse {
 nonisolated enum LoadingCharge {
     static let squeeze: Double = 0.2
     static let swell: Double = 0.4
+    static let holdStart: Double = 0.25
+    static let holdEnd: Double = 0.75
 
     static func scale(progress: Double) -> Double {
-        let clamped = min(1, max(0, progress))
-        return 1 + swell * pow(clamped, 3) - squeeze * pow(sin(clamped * .pi), 2)
+        let tighten = min(1, max(0, progress / holdStart))
+        let release = min(1, max(0, (progress - holdEnd) / (1 - holdEnd)))
+        return 1 - squeeze * (1 - pow(1 - tighten, 2)) + (squeeze + swell) * pow(release, 2)
     }
 
     static func expansion(progress: Double) -> Double {
@@ -35,13 +38,13 @@ private enum LoadingChoreography {
     static let fastSpin: Double = 4
     static let gooeyBlur: CGFloat = 4
     static let convergeDuration: Double = 0.4
-    static let chargeStart: Double = 0.28
-    static let chargeDuration: Double = 0.2
+    static let chargeStart: Double = 0.3
+    static let chargeDuration: Double = 0.44
     static let revealStart: Double = chargeStart + chargeDuration
     static let chargeGlowBoost: Double = 0.8
     static let revealDuration: Double = 0.45
     static let mergedDiameter: CGFloat = 32
-    static let minimumPlayDuration: Double = 1.1
+    static let minimumPlayDuration: Double = 1
     static let innerGlowRadius: CGFloat = 12
     static let innerGlowOpacity: Double = 0.5
     static let innerGlowColor: Color = Color.white.mix(with: .blue, by: 0.4)
