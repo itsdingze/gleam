@@ -9,7 +9,12 @@ struct MenuBarView: View {
         @Bindable var viewModel = viewModel
 
         VStack(spacing: 16) {
-            if case .onboarding = viewModel.phase {
+            if case .noNotch = viewModel.phase {
+                Text("Gleam lives in the notch, and none of your displays has one. If your MacBook is closed, open it.")
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+            } else if case .onboarding = viewModel.phase {
                 Text("Finish the setup to turn Gleam on.")
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
@@ -30,7 +35,9 @@ struct MenuBarView: View {
                 } else {
                     pauseToggleButton.buttonStyle(.bordered)
                 }
+            }
 
+            if viewModel.canChangeSettings {
                 Divider()
 
                 settingToggle("Launch at startup", isOn: $viewModel.launchAtStartup)
@@ -115,6 +122,14 @@ struct MenuBarView: View {
 #Preview("Update available") {
     MenuBarView()
         .withDependencyContainer(.preview(availableVersion: "1.2.0"))
+}
+
+#Preview("No notch") {
+    let container = DependencyContainer.preview()
+    let _ = container.appState.hasNotch = false
+
+    MenuBarView()
+        .withDependencyContainer(container)
 }
 
 #Preview("Camera denied") {

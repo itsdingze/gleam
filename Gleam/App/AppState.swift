@@ -6,6 +6,7 @@ final class AppState {
     var onboardingStep: OnboardingStep?
     var cameraPermission: CameraPermission
     var isPaused = false
+    var hasNotch = true
 
     init(
         onboardingStep: OnboardingStep? = .welcome,
@@ -16,6 +17,9 @@ final class AppState {
     }
 
     var phase: AppPhase {
+        guard hasNotch else {
+            return .noNotch
+        }
         if let onboardingStep {
             return .onboarding(onboardingStep)
         }

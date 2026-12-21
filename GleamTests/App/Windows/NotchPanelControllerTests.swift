@@ -28,6 +28,28 @@ struct NotchPanelControllerTests {
         harness.controller.stop()
     }
 
+    @Test func gleamIsOnOnlyWhileANotchedScreenIsConnected() async {
+        let locator = MockNotchScreenLocator(layout: nil)
+        let state = AppState(onboardingStep: nil, cameraPermission: .authorized)
+        let harness = makeHarness(locator: locator, state: state)
+
+        harness.controller.start()
+        await waitUntil { state.phase == .noNotch }
+        #expect(state.isOperational == false)
+
+        locator.layout = layout
+        harness.screenParametersChanged()
+        await waitUntil { state.phase == .active }
+        #expect(state.isOperational)
+
+        locator.layout = nil
+        harness.screenParametersChanged()
+        await waitUntil { state.phase == .noNotch }
+        #expect(state.isOperational == false)
+
+        harness.controller.stop()
+    }
+
     @Test func losingTheNotchedScreenStopsCapture() async {
         let camera = MockCameraCaptureService()
         let locator = MockNotchScreenLocator(layout: layout)

@@ -3,4 +3,5 @@ enum AppPhase: Equatable, Sendable {
     case active
     case paused
     case unavailable
+    case noNotch
 }

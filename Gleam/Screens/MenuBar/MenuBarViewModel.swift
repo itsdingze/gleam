@@ -49,8 +49,12 @@ final class MenuBarViewModel {
         appState.phase == .active
     }
 
-    var canTogglePause: Bool {
+    var canChangeSettings: Bool {
         appState.onboardingStep == nil && appState.cameraPermission == .authorized
+    }
+
+    var canTogglePause: Bool {
+        canChangeSettings && appState.hasNotch
     }
 
     var actionTitle: String {

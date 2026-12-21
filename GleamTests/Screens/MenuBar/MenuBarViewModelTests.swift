@@ -172,6 +172,18 @@ struct MenuBarViewModelTests {
         #expect(mirror.presentation == .collapsed)
     }
 
+    @Test func withoutANotchThereIsNothingToPauseButSettingsStay() {
+        let state = AppState(onboardingStep: nil, cameraPermission: .authorized)
+        let viewModel = makeViewModel(state: state)
+        #expect(viewModel.canTogglePause == true)
+        #expect(viewModel.canChangeSettings == true)
+
+        state.hasNotch = false
+        #expect(viewModel.canTogglePause == false)
+        #expect(viewModel.canChangeSettings == true)
+        #expect(viewModel.isOn == false)
+    }
+
     @Test func theMirrorActionIsOfferedOnlyWhileGleamIsOn() {
         let state = AppState(onboardingStep: nil, cameraPermission: .authorized)
         let viewModel = makeViewModel(state: state)

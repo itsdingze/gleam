@@ -202,7 +202,9 @@ final class NotchPanelController {
     // MARK: - Layout
 
     private func refreshLayoutAndPanel() {
-        guard let layout = screenLocator.currentLayout() else {
+        let availableLayout = screenLocator.currentLayout()
+        appState.hasNotch = availableLayout != nil
+        guard let layout = availableLayout else {
             dismissPanel()
             return
         }

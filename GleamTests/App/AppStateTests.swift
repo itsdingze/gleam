@@ -17,6 +17,13 @@ struct AppStateTests {
         #expect(state.isOperational == false)
     }
 
+    @Test func aMissingNotchOutranksUnfinishedSetup() {
+        let state = AppState(onboardingStep: .welcome, cameraPermission: .notDetermined)
+        state.hasNotch = false
+
+        #expect(state.phase == .noNotch)
+    }
+
     @Test func revokedCameraPermissionMakesTheAppUnavailable() {
         let state = AppState(onboardingStep: nil, cameraPermission: .denied)
 
