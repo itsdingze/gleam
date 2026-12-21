@@ -12,27 +12,9 @@ nonisolated enum LoadingDotPulse {
     }
 }
 
-nonisolated enum LoadingRingSpread {
-    static let overshoot: Double = 2.4
-
-    static func scale(intro: Double, gather: Double) -> Double {
-        max(0, burst(intro) * (1 - windUp(gather)))
-    }
-
-    private static func burst(_ x: Double) -> Double {
-        let remaining = min(1, max(0, x)) - 1
-        return 1 + (overshoot + 1) * pow(remaining, 3) + overshoot * pow(remaining, 2)
-    }
-
-    private static func windUp(_ x: Double) -> Double {
-        let clamped = min(1, max(0, x))
-        return (overshoot + 1) * pow(clamped, 3) - overshoot * pow(clamped, 2)
-    }
-}
-
 nonisolated enum LoadingCharge {
     static let squeeze: Double = 0.2
-    static let swell: Double = 0.6
+    static let swell: Double = 0.4
 
     static func scale(progress: Double) -> Double {
         let clamped = min(1, max(0, progress))
@@ -41,7 +23,7 @@ nonisolated enum LoadingCharge {
 
     static func expansion(progress: Double) -> Double {
         let clamped = min(1, max(0, progress))
-        return 1 - pow(1 - pow(clamped, 1.8), 3)
+        return 1 - pow(1 - clamped, 4)
     }
 }
 
@@ -51,23 +33,23 @@ private enum LoadingChoreography {
     static let orbiterDiameter: CGFloat = 12
     static let slowSpin: Double = 1.5
     static let fastSpin: Double = 4
-    static let gatherSpin: Double = 1.6
     static let gooeyBlur: CGFloat = 4
-    static let convergeDuration: Double = 0.45
-    static let chargeDuration: Double = 0.45
+    static let convergeDuration: Double = 0.4
+    static let chargeStart: Double = 0.28
+    static let chargeDuration: Double = 0.2
+    static let revealStart: Double = chargeStart + chargeDuration
     static let chargeGlowBoost: Double = 0.8
-    static let revealDuration: Double = 0.65
+    static let revealDuration: Double = 0.45
     static let mergedDiameter: CGFloat = 32
-    static let minimumPlayDuration: Double = 0.9
+    static let minimumPlayDuration: Double = 1.1
     static let innerGlowRadius: CGFloat = 12
     static let innerGlowOpacity: Double = 0.5
     static let innerGlowColor: Color = Color.white.mix(with: .blue, by: 0.4)
     static let outerGlowRadius: CGFloat = 28
     static let outerGlowOpacity: Double = 0.35
     static let outerGlowColor: Color = Color.white.mix(with: .red, by: 0.4)
-    static let introDuration: Double = 0.55
-    static let introFadeShare: Double = 0.35
-    static let introBlur: CGFloat = 6
+    static let introDuration: Double = 0.45
+    static let introBlur: CGFloat = 8
     static let aberrationStrength: CGFloat = 0.4
     static let rimWidth: CGFloat = 2
     static let revealFlashOpacity: Double = 0.9
@@ -109,14 +91,12 @@ struct MirrorLoadingView<Content: View>: View {
         TimelineView(.animation(paused: isPlaying == false)) { timeline in
             let time = appearedAt.map { timeline.date.timeIntervalSince($0) } ?? 0
             let readyElapsed = readyAt.map { timeline.date.timeIntervalSince($0) } ?? 0
-            let gather = readyElapsed / LoadingChoreography.convergeDuration
-            let converge = smoothstep(gather)
-            let charge = min(1, max(0, (readyElapsed - LoadingChoreography.convergeDuration) / LoadingChoreography.chargeDuration))
-            let revealStart = LoadingChoreography.convergeDuration + LoadingChoreography.chargeDuration
-            let reveal = LoadingCharge.expansion(progress: (readyElapsed - revealStart) / LoadingChoreography.revealDuration)
-            let intro = time / LoadingChoreography.introDuration
-            let introFade = smoothstep(intro / LoadingChoreography.introFadeShare)
-            let spread = LoadingRingSpread.scale(intro: intro, gather: gather)
+            let converge = smoothstep(readyElapsed / LoadingChoreography.convergeDuration)
+            let charge = min(1, max(0, (readyElapsed - LoadingChoreography.chargeStart) / LoadingChoreography.chargeDuration))
+            let reveal = LoadingCharge.expansion(
+                progress: (readyElapsed - LoadingChoreography.revealStart) / LoadingChoreography.revealDuration
+            )
+            let intro = smoothstep(time / LoadingChoreography.introDuration)
 
             ZStack {
                 if reveal >= 1 {
@@ -134,9 +114,9 @@ struct MirrorLoadingView<Content: View>: View {
                         revealRim(progress: reveal)
                     }
                     if reveal <= 0 {
-                        dots(time: time, converge: converge, spread: spread, charge: charge)
-                            .opacity(introFade)
-                            .blur(radius: LoadingChoreography.introBlur * (1 - introFade))
+                        dots(time: time, converge: converge, charge: charge)
+                            .opacity(intro)
+                            .blur(radius: LoadingChoreography.introBlur * (1 - intro))
                     }
                 }
             }
@@ -156,8 +136,7 @@ struct MirrorLoadingView<Content: View>: View {
         .task(id: readyAt) {
             guard let readyAt else { return }
             let end = readyAt.addingTimeInterval(
-                LoadingChoreography.convergeDuration + LoadingChoreography.chargeDuration
-                    + LoadingChoreography.revealDuration + LoadingChoreography.escapeGrace
+                LoadingChoreography.revealStart + LoadingChoreography.revealDuration + LoadingChoreography.escapeGrace
             )
             try? await Task.sleep(for: .seconds(end.timeIntervalSinceNow))
             guard Task.isCancelled == false else { return }
@@ -165,9 +144,8 @@ struct MirrorLoadingView<Content: View>: View {
         }
     }
 
-    private func dots(time: Double, converge: Double, spread: Double, charge: Double) -> some View {
-        let radius = LoadingChoreography.ringRadius * spread
-        let gatherTurn = LoadingChoreography.gatherSpin * converge * converge
+    private func dots(time: Double, converge: Double, charge: Double) -> some View {
+        let radius = LoadingChoreography.ringRadius * (1 - converge)
         let mergedDiameter = LoadingChoreography.mergedDiameter * LoadingCharge.scale(progress: charge)
         let dotDiameter = LoadingChoreography.dotDiameter + (mergedDiameter - LoadingChoreography.dotDiameter) * converge
         let orbiterDiameter = LoadingChoreography.orbiterDiameter + (mergedDiameter - LoadingChoreography.orbiterDiameter) * converge
@@ -179,7 +157,7 @@ struct MirrorLoadingView<Content: View>: View {
             context.addFilter(.blur(radius: gooeyBlur))
             context.drawLayer { layer in
                 for index in 0..<6 {
-                    let angle = Double(index) / 6 * 2 * .pi + time * LoadingChoreography.slowSpin + gatherTurn
+                    let angle = Double(index) / 6 * 2 * .pi + time * LoadingChoreography.slowSpin
                     let pulse = LoadingDotPulse.scale(index: index, of: 6, time: time, converge: converge)
                     layer.fill(
                         dotPath(center: center, diameter: dotDiameter * pulse, angle: angle, radius: radius),
@@ -187,7 +165,7 @@ struct MirrorLoadingView<Content: View>: View {
                     )
                 }
                 layer.fill(
-                    dotPath(center: center, diameter: orbiterDiameter, angle: time * LoadingChoreography.fastSpin + gatherTurn, radius: radius),
+                    dotPath(center: center, diameter: orbiterDiameter, angle: time * LoadingChoreography.fastSpin, radius: radius),
                     with: .color(.white)
                 )
             }
