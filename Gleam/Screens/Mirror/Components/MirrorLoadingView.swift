@@ -61,6 +61,7 @@ private enum LoadingChoreography {
 
 struct MirrorLoadingView<Content: View>: View {
     var isReady: Bool
+    var isPlaying: Bool
     @ViewBuilder var content: () -> Content
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -68,8 +69,9 @@ struct MirrorLoadingView<Content: View>: View {
     @State private var appearedAt: Date?
     @State private var showsContentImmediately: Bool
 
-    init(isReady: Bool, @ViewBuilder content: @escaping () -> Content) {
+    init(isReady: Bool, isPlaying: Bool, @ViewBuilder content: @escaping () -> Content) {
         self.isReady = isReady
+        self.isPlaying = isPlaying
         self.content = content
         _showsContentImmediately = State(initialValue: isReady)
     }
@@ -87,7 +89,7 @@ struct MirrorLoadingView<Content: View>: View {
     }
 
     private var choreography: some View {
-        TimelineView(.animation) { timeline in
+        TimelineView(.animation(paused: isPlaying == false)) { timeline in
             let time = appearedAt.map { timeline.date.timeIntervalSince($0) } ?? 0
             let readyElapsed = readyAt.map { timeline.date.timeIntervalSince($0) } ?? 0
             let gather = readyElapsed / LoadingChoreography.convergeDuration
@@ -250,7 +252,7 @@ nonisolated private struct RevealCircle: InsettableShape {
     @Previewable @State var isReady = false
 
     VStack(spacing: 24) {
-        MirrorLoadingView(isReady: isReady) {
+        MirrorLoadingView(isReady: isReady, isPlaying: true) {
             Color.red
         }
         .frame(width: 340, height: 340)

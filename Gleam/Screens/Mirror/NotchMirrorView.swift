@@ -67,14 +67,14 @@ struct NotchMirrorView: View {
                     value: viewModel.presentation
                 )
         } else if viewModel.isWelcomePeekContentActive {
-            WelcomePeekView()
+            WelcomePeekView(isWaving: viewModel.presentation == .peek)
                 .blur(radius: feed.blurRadius)
                 .opacity(feed.opacity)
         } else if case .failed = viewModel.captureState {
             CameraUnavailableView()
                 .frame(width: geometry.expandedMirrorSize.width, height: geometry.expandedMirrorSize.height)
         } else {
-            MirrorLoadingView(isReady: viewModel.captureState == .running) {
+            MirrorLoadingView(isReady: viewModel.captureState == .running, isPlaying: viewModel.isExpanded) {
                 Group {
                     if let previewLayer = viewModel.previewLayer {
                         CameraPreviewView(previewLayer: previewLayer)
