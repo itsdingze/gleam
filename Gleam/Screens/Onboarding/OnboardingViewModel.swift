@@ -39,9 +39,8 @@ final class OnboardingViewModel {
         let currentPermission = await permission.currentPermission()
         appState.cameraPermission = currentPermission
 
-        if store.hasCompletedOnboarding(), currentPermission == .authorized {
-            appState.onboardingStep = nil
-        }
+        guard store.hasCompletedOnboarding(), appState.onboardingStep != nil else { return }
+        appState.onboardingStep = currentPermission == .authorized ? nil : .permission
     }
 
     func next() {

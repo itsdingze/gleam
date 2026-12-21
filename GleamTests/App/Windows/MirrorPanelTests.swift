@@ -21,6 +21,15 @@ struct MirrorPanelTests {
         #expect(panel.frame.height == 360)
     }
 
+    @Test func panelStaysOverTheMenuBarAtEveryLevel() throws {
+        let screen = try #require(NSScreen.screens.first)
+        let frame = CGRect(x: screen.frame.midX - 200, y: screen.frame.maxY - 400, width: 400, height: 400)
+        let panel = MirrorPanel(contentRect: frame)
+        panel.level = .floating
+
+        #expect(panel.constrainFrameRect(frame, to: screen) == frame)
+    }
+
     @Test func panelRefusesKeyStatusUnlessOnboardingAsksForIt() {
         #expect(panel.canBecomeKey == false)
 

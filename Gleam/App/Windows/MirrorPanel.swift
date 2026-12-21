@@ -22,4 +22,8 @@ final class MirrorPanel: NSPanel {
     }
 
     override var canBecomeKey: Bool { acceptsKey }
+
+    override func constrainFrameRect(_ frameRect: NSRect, to screen: NSScreen?) -> NSRect {
+        frameRect
+    }
 }

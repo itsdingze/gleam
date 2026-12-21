@@ -72,7 +72,7 @@ struct OnboardingViewModelTests {
         #expect(state.onboardingStep == nil)
     }
 
-    @Test func aReturningUserWithoutPermissionStillSeesOnboarding() async {
+    @Test func aReturningUserWithoutPermissionGoesStraightToTheCameraStep() async {
         let state = AppState()
         let viewModel = makeViewModel(
             state: state,
@@ -83,8 +83,22 @@ struct OnboardingViewModelTests {
 
         await viewModel.prepare()
 
-        #expect(state.onboardingStep == .welcome)
+        #expect(state.onboardingStep == .permission)
         #expect(state.cameraPermission == .denied)
+    }
+
+    @Test func aFirstRunUserStartsAtTheBeginningEvenWithoutPermission() async {
+        let state = AppState()
+        let viewModel = makeViewModel(
+            state: state,
+            permission: .denied,
+            mirror: makeMirror(state: state),
+            store: MockOnboardingStore(isCompleted: false)
+        )
+
+        await viewModel.prepare()
+
+        #expect(state.onboardingStep == .welcome)
     }
 
     @Test func aFirstRunUserSeesOnboardingEvenWhenAlreadyAuthorized() async {
