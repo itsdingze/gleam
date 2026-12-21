@@ -148,6 +148,21 @@ struct MirrorViewModelTests {
         #expect(viewModel.presentation == .expanded)
     }
 
+    @Test func retryingAfterAFailureStartsTheCameraAgain() async {
+        let camera = MockCameraCaptureService()
+        await camera.setStartError(CameraCaptureError.cameraUnavailable)
+        let viewModel = makeViewModel(camera: camera)
+        viewModel.pin()
+        await waitUntil { viewModel.captureState == .failed(.cameraUnavailable) }
+
+        await camera.setStartError(nil)
+        viewModel.retryCapture()
+
+        await waitUntil { viewModel.captureState == .running }
+        #expect(viewModel.previewLayer != nil)
+        #expect(viewModel.presentation == .expanded)
+    }
+
     @Test func leavingTheExpandedHoverRegionCollapsesAfterTheGracePeriod() async {
         let camera = MockCameraCaptureService()
         let viewModel = makeViewModel(camera: camera)

@@ -4,9 +4,6 @@
     "Auto update" : {
 
     },
-    "Camera Unavailable" : {
-
-    },
     "Camera permission is required to use Gleam." : {
 
     },
@@ -19,10 +16,10 @@
     "Finish the setup to turn Gleam on." : {
 
     },
-    "Give it the green light in System Settings." : {
+    "Give it another nudge. Still asleep? Quit other apps that use the camera." : {
 
     },
-    "Gleam could not start the camera." : {
+    "Give it the green light in System Settings." : {
 
     },
     "Gleam needs your camera to be your mirror — it's only on while you peek." : {
@@ -82,7 +79,13 @@
     "Sneak a peek" : {
 
     },
+    "The camera won't wake up" : {
+
+    },
     "There's a little mirror hiding in your notch." : {
+
+    },
+    "Try Again" : {
 
     },
     "Update to %@…" : {

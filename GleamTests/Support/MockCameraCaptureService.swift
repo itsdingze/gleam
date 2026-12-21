@@ -11,7 +11,7 @@ actor MockCameraCaptureService: CameraCaptureService {
     private var startGate: CheckedContinuation<Void, Never>?
     private var failureHandler: (@Sendable (CameraCaptureError) -> Void)?
 
-    func setStartError(_ error: any Error) {
+    func setStartError(_ error: (any Error)?) {
         startError = error
     }
 

@@ -71,7 +71,7 @@ struct NotchMirrorView: View {
                 .blur(radius: feed.blurRadius)
                 .opacity(feed.opacity)
         } else if case .failed = viewModel.captureState {
-            CameraUnavailableView()
+            CameraUnavailableView(retry: viewModel.retryCapture)
                 .frame(width: geometry.expandedMirrorSize.width, height: geometry.expandedMirrorSize.height)
         } else {
             MirrorLoadingView(isReady: viewModel.captureState == .running, isPlaying: viewModel.isExpanded) {

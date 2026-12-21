@@ -122,6 +122,10 @@ final class MirrorViewModel {
         expand()
     }
 
+    func retryCapture() {
+        session.startIfIdle()
+    }
+
     func unpin() {
         performCollapse()
     }
